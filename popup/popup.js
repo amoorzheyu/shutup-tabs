@@ -69,7 +69,8 @@ async function refreshTabStats() {
       chrome.tabs.query({ active: true, currentWindow: true }),
     ]);
 
-    currentDomain = host(activeTabs[0]?.url);
+    const activeUrl = activeTabs[0]?.url || '';
+    currentDomain = /^https?:\/\//i.test(activeUrl) ? host(activeUrl) : '';
 
     let audible = 0;
     let silenced = 0;
