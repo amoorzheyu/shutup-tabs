@@ -75,19 +75,16 @@
 
 ## 📦 Installation
 
-No build step is required. Load the repository directly as an unpacked extension:
-
-1. **Download the repository**
-   ```bash
-   git clone https://github.com/amoorzheyu/shutup-tabs.git
-   ```
-   Or download `shutup-tabs-vVERSION.zip` from [Releases](https://github.com/amoorzheyu/shutup-tabs/releases/latest) and extract it locally.
+1. **Download the latest release**
+   Download `shutup-tabs-vX.Y.Z.zip` from [Releases](https://github.com/amoorzheyu/shutup-tabs/releases/latest) and extract it to a local folder (keep this folder intact).
 
 2. **Load in Chrome / Edge**
    - Open `chrome://extensions` (Chrome) or `edge://extensions` (Edge);
    - Enable **Developer mode** in the top-right corner;
-   - Click **Load unpacked** and select this project directory;
+   - Click **Load unpacked** and select the extracted folder (containing `manifest.json`);
    - Pin **Shutup Tabs** to your browser toolbar for one-click access.
+
+> Developers can also run `git clone https://github.com/amoorzheyu/shutup-tabs.git` and load the repository root directly.
 
 ---
 
@@ -154,13 +151,7 @@ Requires Node.js 18+ (no `npm install` needed):
 npm test
 ```
 
-### Manual Browser Verification Checklist
-
-- Toggle Always Mute while a tab is playing audio and verify only extension-muted tabs are unmuted on turn-off;
-- Verify pre-muted tabs remain muted after turning global mute off;
-- Manually unmute a tab while global mute is active and confirm it stays unmuted for the rest of the session;
-- Add/remove the current site from the whitelist and verify immediate audio state updates;
-- Test overnight ranges, Chinese holiday adjustments, custom shortcuts, and browser restarts.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for manual verification checklists and the release workflow.
 
 ---
 
@@ -168,7 +159,3 @@ npm test
 
 - Chinese statutory holiday data powered by [NateScarlet/holiday-cn](https://github.com/NateScarlet/holiday-cn) (MIT License).
 - Released under the [MIT License](LICENSE). Issues and PRs are welcome!
-
-## Releases
-
-Run `npm run package` to produce the extension ZIP and SHA-256 checksum in `dist/`. Keep versions in `manifest.json` and `package.json` aligned. Optionally add release notes at `releases/vVERSION.md`. Commit and push a matching tag (for example, `git tag v1.0.1` and `git push origin v1.0.1`); GitHub Actions tests, validates, packages, and publishes the release. Extract the ZIP to load the extension. Tests, screenshots, and release scripts are excluded.

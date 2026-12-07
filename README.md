@@ -75,19 +75,16 @@
 
 ## 📦 安装方式
 
-本扩展无需构建，直接以「加载已解压的扩展程序」方式安装即可：
+1. **下载最新版本**
+   前往 [Releases](https://github.com/amoorzheyu/shutup-tabs/releases/latest) 下载最新的 `shutup-tabs-v版本号.zip` 并解压到本地文件夹（不要删除该文件夹）。
 
-1. **获取代码**
-   ```bash
-   git clone https://github.com/amoorzheyu/shutup-tabs.git
-   ```
-   也可在 [Releases](https://github.com/amoorzheyu/shutup-tabs/releases/latest) 下载 `shutup-tabs-v版本号.zip` 并解压。
+2. **在浏览器中加载扩展**
+   - Chrome 地址栏打开 `chrome://extensions`（Edge 打开 `edge://extensions`）；
+   - 打开右上角的 **开发者模式**；
+   - 点击左上角 **加载已解压的扩展程序**，选择刚刚解压出来的文件夹（包含 `manifest.json`）；
+   - 点击浏览器工具栏的拼图图标，将 **闭嘴吧网页** 固定到工具栏即可一键使用。
 
-2. **加载到浏览器**
-   - Chrome 打开 `chrome://extensions`，Edge 打开 `edge://extensions`；
-   - 开启右上角 **开发者模式**；
-   - 点击 **加载已解压的扩展程序**，选择本项目的根目录；
-   - 建议点击工具栏拼图图标，将「闭嘴吧网页」固定到工具栏方便一键控制。
+> 开发者也可以直接 `git clone https://github.com/amoorzheyu/shutup-tabs.git` 后加载仓库根目录。
 
 ---
 
@@ -154,13 +151,7 @@ shutup-tabs/
 npm test
 ```
 
-### 浏览器内回归检查清单
-
-- 播放声音后切换「一直静音 / 关闭」，确认立即静音并仅恢复由本扩展静音的标签页；
-- 用户预先手动静音的标签页，在全局关闭静音后应继续保持静音；
-- 静音生效期间用户手动解除单个标签页的静音，本次会话内不再被强制重新静音；
-- 将当前网站加入白名单后立即恢复声音，移出白名单后恢复受控；
-- 跨午夜时段、法定调休补班日、自定义快捷键及浏览器重启后的状态恢复。
+更多贡献说明、手动验证清单与发版流程请见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ---
 
@@ -168,7 +159,3 @@ npm test
 
 - 中国法定节假日与调休数据来自 [NateScarlet/holiday-cn](https://github.com/NateScarlet/holiday-cn)（MIT License）。
 - 本项目基于 [MIT License](LICENSE) 开源，欢迎提 Issue 或 PR。
-
-## 版本发布
-
-运行 `npm run package` 可在 `dist/` 生成扩展 ZIP 和 SHA-256 校验文件。发布前同步修改 `manifest.json` 与 `package.json` 的版本号，可在 `releases/v版本号.md` 编写发布说明。提交后推送对应标签（例如 `git tag v1.0.1`、`git push origin v1.0.1`），GitHub Actions 会运行测试、校验版本、打包并发布 Release。ZIP 解压后即可加载，包内不包含测试、截图或发布脚本。
