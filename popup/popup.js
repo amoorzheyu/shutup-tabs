@@ -2,12 +2,6 @@ import { defaults, active, host, minutes } from '../utils/rules.js';
 
 const $ = (id) => document.getElementById(id);
 
-const MODE_LABELS = {
-  everyday: '每天',
-  weekday: '周一至周五',
-  cn_workday: '法定上班日',
-};
-
 const REMOVE_SVG = `
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
     <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -22,6 +16,17 @@ function normalizeConfig(raw) {
     timeRanges: (merged.timeRanges || []).map((r) => ({ ...r })),
     whitelist: [...(merged.whitelist || [])],
   };
+}
+
+function getMode(c) {
+  if (c.manualMute) return 'always';
+  if (c.scheduleEnabled) return 'schedule';
+  return 'off';
+}
+
+function setMode(c, mode) {
+  c.manualMute = mode === 'always';
+  c.scheduleEnabled = mode === 'schedule';
 }
 
 let config = normalizeConfig();
@@ -54,50 +59,38 @@ function nextDefaultRange(existing) {
   return { start: '09:00', end: '18:30' };
 }
 
-function renderStatus(now) {
+function renderMode(now) {
+  const mode = getMode(config);
   const isMuted = active(config, now, holidayCache);
-  const isScheduledNow = !config.manualMute && isMuted;
 
   const pill = $('statusPill');
   pill.classList.toggle('is-active', isMuted);
-  $('statusText').textContent = isMuted ? '静音中' : '未静音';
-
-  const heroCard = $('heroCard');
-  heroCard.classList.toggle('is-manual', config.manualMute);
-  heroCard.classList.toggle('is-scheduled', isScheduledNow);
-  $('manualMute').checked = config.manualMute;
-
-  const heroSub = $('heroSub');
-  if (isScheduledNow) {
-    heroSub.textContent = '定时静音生效中';
-    heroSub.hidden = false;
+  if (isMuted) {
+    $('statusText').textContent = '静音中';
+  } else if (mode === 'schedule') {
+    $('statusText').textContent = '待命中';
   } else {
-    heroSub.hidden = true;
-  }
-}
-
-function renderSchedule(now) {
-  $('scheduleEnabled').checked = config.scheduleEnabled;
-  $('scheduleCollapse').classList.toggle('is-open', config.scheduleEnabled);
-
-  // Subtle 1-line summary only when collapsed
-  const summary = $('scheduleSummary');
-  if (!config.scheduleEnabled && config.timeRanges.length > 0) {
-    const first = config.timeRanges[0];
-    const more = config.timeRanges.length > 1 ? ` 等 ${config.timeRanges.length} 个时段` : '';
-    summary.textContent = `${MODE_LABELS[config.dayMode] || ''} · ${first.start}–${first.end}${more}`;
-    summary.hidden = false;
-  } else {
-    summary.hidden = true;
+    $('statusText').textContent = '未静音';
   }
 
-  document.querySelectorAll('.seg-btn').forEach((btn) => {
-    const selected = btn.dataset.mode === config.dayMode;
+  $('modeCard').classList.toggle('is-muted', isMuted);
+
+  document.querySelectorAll('.mode-btn').forEach((btn) => {
+    const selected = btn.dataset.mode === mode;
     btn.classList.toggle('is-selected', selected);
     btn.setAttribute('aria-checked', String(selected));
   });
 
-  // Only show holiday banner when data is actually missing
+  $('scheduleCollapse').classList.toggle('is-open', mode === 'schedule');
+}
+
+function renderSchedule(now) {
+  document.querySelectorAll('.day-tab').forEach((btn) => {
+    const selected = btn.dataset.day === config.dayMode;
+    btn.classList.toggle('is-selected', selected);
+    btn.setAttribute('aria-checked', String(selected));
+  });
+
   const missingHoliday =
     config.dayMode === 'cn_workday' && !holidayCache[now.getFullYear()];
   $('holidayWarn').hidden = !missingHoliday;
@@ -112,6 +105,7 @@ function renderSchedule(now) {
     const isOvernight = startMin > endMin;
     const isRowActive =
       config.scheduleEnabled &&
+      !config.manualMute &&
       !isInvalid &&
       active({ ...config, manualMute: false, timeRanges: [range] }, now, holidayCache);
 
@@ -229,7 +223,7 @@ function renderWhitelist() {
 
 function render() {
   const now = new Date();
-  renderStatus(now);
+  renderMode(now);
   renderSchedule(now);
   renderWhitelist();
 }
@@ -253,21 +247,21 @@ async function init() {
   holidayCache = stored.holidayCache || {};
   currentDomain = host(tabs[0]?.url);
 
-  $('manualMute').onchange = () => {
-    config.manualMute = $('manualMute').checked;
-    save();
-  };
-
-  $('scheduleEnabled').onchange = () => {
-    config.scheduleEnabled = $('scheduleEnabled').checked;
-    save();
-  };
-
-  document.querySelectorAll('.seg-btn').forEach((btn) => {
+  document.querySelectorAll('.mode-btn').forEach((btn) => {
     btn.onclick = () => {
-      const mode = btn.dataset.mode;
-      if (config.dayMode !== mode) {
-        config.dayMode = mode;
+      const next = btn.dataset.mode;
+      if (getMode(config) !== next) {
+        setMode(config, next);
+        save();
+      }
+    };
+  });
+
+  document.querySelectorAll('.day-tab').forEach((btn) => {
+    btn.onclick = () => {
+      const day = btn.dataset.day;
+      if (config.dayMode !== day) {
+        config.dayMode = day;
         save();
       }
     };

@@ -20,37 +20,22 @@
     </header>
 
     <main class="content">
-      <!-- Master Mute -->
-      <label class="hero-card" id="heroCard" for="manualMute">
-        <div class="hero-copy">
-          <span class="hero-title">全局静音</span>
-          <span class="hero-sub" id="heroSub" hidden></span>
-        </div>
-        <span class="switch switch-lg">
-          <input id="manualMute" type="checkbox" role="switch">
-          <span class="switch-track"><span class="switch-thumb"></span></span>
-        </span>
-      </label>
-
-      <!-- Schedule -->
-      <section class="card" id="scheduleCard" aria-labelledby="scheduleHeading">
-        <div class="card-header">
-          <div class="card-heading">
-            <h2 id="scheduleHeading">定时静音</h2>
-            <span id="scheduleSummary" class="card-summary" hidden></span>
-          </div>
-          <label class="switch" aria-label="启用定时静音">
-            <input id="scheduleEnabled" type="checkbox" role="switch">
-            <span class="switch-track"><span class="switch-thumb"></span></span>
-          </label>
+      <!-- Unified Mode Card -->
+      <section class="card mode-card" id="modeCard" aria-label="静音模式">
+        <div class="mode-switch" role="radiogroup" aria-label="静音模式">
+          <button type="button" class="mode-btn" data-mode="off" role="radio" aria-checked="false">关闭</button>
+          <button type="button" class="mode-btn" data-mode="always" role="radio" aria-checked="false">一直静音</button>
+          <button type="button" class="mode-btn" data-mode="schedule" role="radio" aria-checked="false">定时静音</button>
         </div>
 
         <div class="schedule-collapse" id="scheduleCollapse">
           <div class="schedule-inner">
-            <div class="segmented" role="radiogroup" aria-label="生效日期">
-              <button type="button" class="seg-btn" data-mode="everyday" role="radio" aria-checked="false">每天</button>
-              <button type="button" class="seg-btn" data-mode="weekday" role="radio" aria-checked="false">周一至周五</button>
-              <button type="button" class="seg-btn" data-mode="cn_workday" role="radio" aria-checked="false">法定上班日</button>
+            <div class="divider" aria-hidden="true"></div>
+
+            <div class="day-tabs" role="radiogroup" aria-label="生效日期">
+              <button type="button" class="day-tab" data-day="everyday" role="radio" aria-checked="false">每天</button>
+              <button type="button" class="day-tab" data-day="weekday" role="radio" aria-checked="false">周一至周五</button>
+              <button type="button" class="day-tab" data-day="cn_workday" role="radio" aria-checked="false">法定上班日</button>
             </div>
 
             <p id="holidayWarn" class="holiday-warn" hidden>节假日数据未就绪，暂按周一至周五执行</p>
@@ -68,7 +53,7 @@
         </div>
       </section>
 
-      <!-- Whitelist -->
+      <!-- Whitelist Card -->
       <section class="card" aria-labelledby="whitelistHeading">
         <div class="card-header">
           <h2 id="whitelistHeading">网站白名单</h2>
