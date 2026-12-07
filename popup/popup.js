@@ -92,7 +92,7 @@ async function refreshTabStats() {
   }
 }
 
-function renderStage(now) {
+function renderHero(now) {
   const mode = getMode(config);
   const isMuted = active(config, now, holidayCache);
   const isNoisy = !isMuted && audioStats.audible > 0;
@@ -100,45 +100,28 @@ function renderStage(now) {
   document.body.classList.toggle('state-silenced', isMuted);
   document.body.classList.toggle('state-noisy', isNoisy);
 
-  // Header hardware mode code
   if (isMuted) {
-    $('modeCode').textContent = mode === 'schedule' ? 'AUTO · MUTE' : 'MUTED';
+    $('statusLabel').textContent = mode === 'schedule' ? '定时静音中' : '静音中';
+    $('heroTitle').textContent = mode === 'schedule' ? '专注静默中' : '世界安静了';
+    $('heroSub').textContent =
+      audioStats.silenced > 0
+        ? `已让 ${audioStats.silenced} 个标签页闭嘴 · 点击恢复`
+        : '全站静默 · 点击头像恢复声音';
   } else if (isNoisy) {
-    $('modeCode').textContent = 'AUDIO LIVE';
+    $('statusLabel').textContent = `${audioStats.audible} 个发声中`;
+    $('heroTitle').textContent = '有网页在吵闹';
+    $('heroSub').textContent = '点击头像一键让它们闭嘴';
   } else if (mode === 'schedule') {
-    $('modeCode').textContent = 'STANDBY';
+    $('statusLabel').textContent = '定时待命';
+    $('heroTitle').textContent = '到点自动闭嘴';
+    $('heroSub').textContent = '当前允许发声 · 点击头像立即静音';
   } else {
-    $('modeCode').textContent = 'LIVE';
+    $('statusLabel').textContent = '未静音';
+    $('heroTitle').textContent = '允许网页发声';
+    $('heroSub').textContent = '点击头像一键闭嘴';
   }
 
-  // Acoustic stage copy & metrics
-  if (isMuted) {
-    $('stageStatus').textContent = mode === 'schedule' ? '定时静音生效中' : '全局静音中';
-    $('stageHeadline').textContent = mode === 'schedule' ? '专注静默中' : '世界安静了';
-    $('stageMetric').textContent =
-      audioStats.silenced > 0 ? `已静音 ${audioStats.silenced} 个标签页` : '全站静默';
-    $('stageHint').textContent = '点击恢复声音';
-  } else if (isNoisy) {
-    $('stageStatus').textContent = '检测到发声';
-    $('stageHeadline').textContent = `${audioStats.audible} 个网页正在发声`;
-    $('stageMetric').textContent = mode === 'schedule' ? '定时待命中' : '未静音';
-    $('stageHint').textContent = '点击一键闭嘴';
-  } else if (mode === 'schedule') {
-    $('stageStatus').textContent = '定时待命中';
-    $('stageHeadline').textContent = '到点自动静默';
-    $('stageMetric').textContent = '当前允许发声';
-    $('stageHint').textContent = '点击立即静音';
-  } else {
-    $('stageStatus').textContent = '未静音';
-    $('stageHeadline').textContent = '允许网页发声';
-    $('stageMetric').textContent = '当前安静';
-    $('stageHint').textContent = '点击立即静音';
-  }
-
-  // Sliding 3-way mode track
-  const track = $('modeTrack');
-  track.style.setProperty('--index', String(MODE_INDEX[mode]));
-  track.classList.toggle('is-engaged', mode !== 'off');
+  $('modeTrack').style.setProperty('--index', String(MODE_INDEX[mode]));
 
   document.querySelectorAll('.mode-btn').forEach((btn) => {
     const selected = btn.dataset.mode === mode;
@@ -168,16 +151,10 @@ function renderSchedule(now) {
     const endMin = minutes(range.end);
     const isInvalid = startMin === endMin;
     const isOvernight = startMin > endMin;
-    const isRowActive =
-      config.scheduleEnabled &&
-      !config.manualMute &&
-      !isInvalid &&
-      active({ ...config, manualMute: false, timeRanges: [range] }, now, holidayCache);
 
     const row = document.createElement('div');
     row.className = 'range-row';
     if (isInvalid) row.classList.add('is-invalid');
-    else if (isRowActive) row.classList.add('is-active');
 
     const startInput = document.createElement('input');
     startInput.type = 'time';
@@ -266,19 +243,10 @@ function renderWhitelist() {
     const li = document.createElement('li');
     li.className = 'whitelist-item';
 
-    const left = document.createElement('div');
-    left.className = 'domain-left';
-
-    const dot = document.createElement('span');
-    dot.className = 'domain-dot';
-    dot.setAttribute('aria-hidden', 'true');
-
     const name = document.createElement('span');
     name.className = 'domain-name';
     name.textContent = domain;
     name.title = domain;
-
-    left.append(dot, name);
 
     const delBtn = document.createElement('button');
     delBtn.type = 'button';
@@ -290,14 +258,14 @@ function renderWhitelist() {
       save();
     };
 
-    li.append(left, delBtn);
+    li.append(name, delBtn);
     listEl.append(li);
   }
 }
 
 function render() {
   const now = new Date();
-  renderStage(now);
+  renderHero(now);
   renderSchedule(now);
   renderWhitelist();
 }
@@ -306,10 +274,9 @@ async function save() {
   try {
     await chrome.storage.local.set({ config });
     render();
-    // Re-read tab mute counts right after background sync settles
     setTimeout(async () => {
       await refreshTabStats();
-      renderStage(new Date());
+      renderHero(new Date());
     }, 180);
   } catch (err) {
     showToast(err?.message || '保存失败', true);
@@ -325,8 +292,7 @@ async function init() {
   config = normalizeConfig(stored.config);
   holidayCache = stored.holidayCache || {};
 
-  // Clicking the acoustic stage toggles instant silence <-> off
-  $('acousticStage').onclick = () => {
+  $('heroBtn').onclick = () => {
     const isMuted = active(config, new Date(), holidayCache);
     setMode(config, isMuted ? 'off' : 'always');
     save();

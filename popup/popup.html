@@ -8,99 +8,114 @@
 </head>
 <body>
   <div class="app">
-    <header class="header">
-      <div class="brand">
-        <img class="brand-icon" src="../icons/icon32.png" width="22" height="22" alt="">
-        <h1>闭嘴吧网页</h1>
-      </div>
-      <span id="modeCode" class="mode-code" aria-hidden="true">LIVE</span>
+    <header class="topbar">
+      <span class="brand-name">闭嘴吧网页</span>
+      <span id="statusDot" class="status-badge" aria-live="polite">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="statusLabel">未静音</span>
+      </span>
     </header>
 
-    <main class="content">
-      <!-- Acoustic Sanctuary Console -->
-      <section class="card console-card" id="consoleCard" aria-label="静音控制">
-        <!-- Interactive Acoustic Stage -->
-        <button type="button" class="acoustic-stage" id="acousticStage" aria-label="点击快速切换静音状态">
-          <div class="stage-grid" aria-hidden="true"></div>
-          <div class="stage-top">
-            <span class="led-wrap">
-              <span class="led-dot" aria-hidden="true"></span>
-              <span id="stageStatus" class="stage-status">未静音</span>
-            </span>
-            <span id="stageMetric" class="stage-metric"></span>
-          </div>
-
-          <!-- 15-bar Tactile Soundwave Visualizer -->
-          <div class="wave-stage" aria-hidden="true">
-            <span class="wave-bar" style="--i:0;--h:0.32"></span>
-            <span class="wave-bar" style="--i:1;--h:0.54"></span>
-            <span class="wave-bar" style="--i:2;--h:0.42"></span>
-            <span class="wave-bar" style="--i:3;--h:0.78"></span>
-            <span class="wave-bar" style="--i:4;--h:0.62"></span>
-            <span class="wave-bar" style="--i:5;--h:0.95"></span>
-            <span class="wave-bar" style="--i:6;--h:0.70"></span>
-            <span class="wave-bar" style="--i:7;--h:1.00"></span>
-            <span class="wave-bar" style="--i:8;--h:0.66"></span>
-            <span class="wave-bar" style="--i:9;--h:0.88"></span>
-            <span class="wave-bar" style="--i:10;--h:0.56"></span>
-            <span class="wave-bar" style="--i:11;--h:0.74"></span>
-            <span class="wave-bar" style="--i:12;--h:0.46"></span>
-            <span class="wave-bar" style="--i:13;--h:0.58"></span>
-            <span class="wave-bar" style="--i:14;--h:0.30"></span>
-            <span class="silence-line"></span>
-          </div>
-
-          <div class="stage-bottom">
-            <span id="stageHeadline" class="stage-headline">允许网页正常发声</span>
-            <span id="stageHint" class="stage-hint">点击立即静音</span>
-          </div>
-        </button>
-
-        <!-- Tactile 3-Way Sliding Mode Switch -->
-        <div class="mode-track" id="modeTrack" role="radiogroup" aria-label="静音模式">
-          <span class="mode-thumb" id="modeThumb" aria-hidden="true"></span>
-          <button type="button" class="mode-btn" data-mode="off" role="radio" aria-checked="false">关闭</button>
-          <button type="button" class="mode-btn" data-mode="always" role="radio" aria-checked="false">一直静音</button>
-          <button type="button" class="mode-btn" data-mode="schedule" role="radio" aria-checked="false">定时静音</button>
+    <!-- Interactive Mascot Hero -->
+    <button type="button" class="hero" id="heroBtn" aria-label="点击切换静音">
+      <div class="mascot-wrap" aria-hidden="true">
+        <div class="mascot-aura"></div>
+        <!-- Sound ripples visible when unmuted -->
+        <div class="ripples">
+          <span class="ripple r1"></span>
+          <span class="ripple r2"></span>
         </div>
+        <!-- Morphing Zipper-Mouth Mascot SVG -->
+        <svg class="mascot" viewBox="0 0 120 120" fill="none">
+          <!-- Face Base -->
+          <circle cx="60" cy="60" r="52" fill="#FDDF6D"/>
+          <!-- Soft Forehead Highlight -->
+          <ellipse cx="56" cy="23" rx="14" ry="7" transform="rotate(-12 56 23)" fill="#FFF0A6" opacity="0.85"/>
+          <!-- Subtle Cheek Blush -->
+          <ellipse class="blush" cx="28" cy="66" rx="8" ry="4.5" fill="#F29B7E" opacity="0.32"/>
+          <ellipse class="blush" cx="92" cy="66" rx="8" ry="4.5" fill="#F29B7E" opacity="0.32"/>
 
-        <!-- Expandable Schedule Drawer -->
-        <div class="schedule-collapse" id="scheduleCollapse">
-          <div class="schedule-inner">
-            <div class="divider" aria-hidden="true"></div>
+          <!-- Eyes: Open (Unmuted) -->
+          <g class="eyes-open">
+            <circle cx="40" cy="48" r="6.8" fill="#6E1742"/>
+            <circle cx="80" cy="48" r="6.8" fill="#6E1742"/>
+            <circle cx="38" cy="45.8" r="2.1" fill="#FFFFFF" opacity="0.85"/>
+            <circle cx="78" cy="45.8" r="2.1" fill="#FFFFFF" opacity="0.85"/>
+          </g>
 
-            <div class="day-tabs" role="radiogroup" aria-label="生效日期">
-              <button type="button" class="day-tab" data-day="everyday" role="radio" aria-checked="false">每天</button>
-              <button type="button" class="day-tab" data-day="weekday" role="radio" aria-checked="false">周一至周五</button>
-              <button type="button" class="day-tab" data-day="cn_workday" role="radio" aria-checked="false">法定上班日</button>
-            </div>
+          <!-- Eyes: Calm Closed (Muted) -->
+          <g class="eyes-calm">
+            <path d="M32 50C34.5 45.5 45.5 45.5 48 50" stroke="#6E1742" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M72 50C74.5 45.5 85.5 45.5 88 50" stroke="#6E1742" stroke-width="4.5" stroke-linecap="round"/>
+          </g>
 
-            <p id="holidayWarn" class="holiday-warn" hidden>节假日数据未就绪，暂按周一至周五执行</p>
+          <!-- Mouth: Open/Talking (Unmuted) -->
+          <g class="mouth-open">
+            <path d="M48 73C51 82 69 82 72 73C68 70.5 52 70.5 48 73Z" fill="#6E1742"/>
+            <path d="M53.5 78.2C56.5 76.2 63.5 76.2 66.5 78.2C64 80.5 56 80.5 53.5 78.2Z" fill="#E87266"/>
+          </g>
 
-            <div id="ranges" class="ranges-list"></div>
+          <!-- Mouth: Zipped Shut (Muted) -->
+          <g class="mouth-zipped">
+            <line x1="34" y1="76" x2="82" y2="76" stroke="#6E1742" stroke-width="5.2" stroke-linecap="round"/>
+            <line x1="41" y1="70.5" x2="41" y2="81.5" stroke="#6E1742" stroke-width="4.6" stroke-linecap="round"/>
+            <line x1="51" y1="70.5" x2="51" y2="81.5" stroke="#6E1742" stroke-width="4.6" stroke-linecap="round"/>
+            <line x1="61" y1="70.5" x2="61" y2="81.5" stroke="#6E1742" stroke-width="4.6" stroke-linecap="round"/>
+            <line x1="71" y1="70.5" x2="71" y2="81.5" stroke="#6E1742" stroke-width="4.6" stroke-linecap="round"/>
+            <!-- Zipper Pull -->
+            <rect x="80" y="71" width="17" height="11" rx="5.5" transform="rotate(34 80 71)" fill="#FFFFFF"/>
+            <circle cx="84.5" cy="76.5" r="1.8" fill="#6E1742" opacity="0.35"/>
+          </g>
+        </svg>
+      </div>
 
-            <button type="button" id="addRange" class="btn-add">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
-                <line x1="12" y1="5" x2="12" y2="19"></line>
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-              </svg>
-              <span>添加时段</span>
-            </button>
+      <h1 id="heroTitle" class="hero-title">允许网页发声</h1>
+      <p id="heroSub" class="hero-sub">点击头像一键闭嘴</p>
+    </button>
+
+    <!-- Unified 3-Way Mode Switch -->
+    <div class="mode-track" id="modeTrack" role="radiogroup" aria-label="静音模式">
+      <span class="mode-thumb" aria-hidden="true"></span>
+      <button type="button" class="mode-btn" data-mode="off" role="radio" aria-checked="false">关闭</button>
+      <button type="button" class="mode-btn" data-mode="always" role="radio" aria-checked="false">一直静音</button>
+      <button type="button" class="mode-btn" data-mode="schedule" role="radio" aria-checked="false">定时静音</button>
+    </div>
+
+    <!-- Schedule Drawer -->
+    <section class="schedule-collapse" id="scheduleCollapse" aria-label="定时静音设置">
+      <div class="schedule-inner">
+        <div class="panel schedule-panel">
+          <div class="day-tabs" role="radiogroup" aria-label="生效日期">
+            <button type="button" class="day-tab" data-day="everyday" role="radio" aria-checked="false">每天</button>
+            <button type="button" class="day-tab" data-day="weekday" role="radio" aria-checked="false">周一至周五</button>
+            <button type="button" class="day-tab" data-day="cn_workday" role="radio" aria-checked="false">法定上班日</button>
           </div>
-        </div>
-      </section>
 
-      <!-- Whitelist Card -->
-      <section class="card whitelist-card" aria-labelledby="whitelistHeading">
-        <div class="card-header">
-          <h2 id="whitelistHeading">网站白名单</h2>
-          <button type="button" id="currentBtn" class="btn-pill">+ 当前网站</button>
-        </div>
+          <p id="holidayWarn" class="holiday-warn" hidden>节假日数据未就绪，暂按周一至周五执行</p>
 
-        <ul id="whitelist" class="whitelist"></ul>
-        <p id="whitelistEmpty" class="empty-text">暂无白名单</p>
-      </section>
-    </main>
+          <div id="ranges" class="ranges-list"></div>
+
+          <button type="button" id="addRange" class="btn-add">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>添加时段</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Whitelist Section -->
+    <section class="panel whitelist-panel" aria-labelledby="whitelistHeading">
+      <div class="section-head">
+        <h2 id="whitelistHeading">网站白名单</h2>
+        <button type="button" id="currentBtn" class="btn-pill">+ 当前网站</button>
+      </div>
+
+      <ul id="whitelist" class="whitelist"></ul>
+      <p id="whitelistEmpty" class="empty-text">暂无白名单</p>
+    </section>
 
     <div id="toast" class="toast" role="alert" aria-live="polite" hidden></div>
   </div>
