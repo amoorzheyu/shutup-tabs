@@ -151,7 +151,6 @@ function renderStaticText() {
   document.querySelector('[data-lang="zh"]').textContent = msg.langZh;
   document.querySelector('[data-lang="en"]').textContent = msg.langEn;
   $('shortcutHeading').textContent = msg.shortcutTitle;
-  $('shortcutDesc').textContent = msg.shortcutDesc;
   $('shortcutHint').textContent = msg.shortcutHint;
 }
 

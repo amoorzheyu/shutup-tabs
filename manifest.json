@@ -27,13 +27,13 @@
   },
   "commands": {
     "toggle-mute": {
-      "description": "切换一直静音 / Toggle always mute"
+      "description": "全局静音 / 恢复"
     },
     "toggle-schedule": {
-      "description": "切换定时静音模式 / Toggle schedule mode"
+      "description": "开启 / 关闭定时静音"
     },
     "toggle-whitelist": {
-      "description": "当前网站加入或移出白名单 / Toggle current site whitelist"
+      "description": "当前网站加入 / 移出白名单"
     }
   }
 }
