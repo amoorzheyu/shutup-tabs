@@ -250,35 +250,57 @@ body.state-silenced .status-badge .dot {
   user-select: none;
 }
 
-.hero:focus-visible {
-  outline: 2px solid var(--gold);
+.hero:focus {
+  outline: none;
+}
+
+.hero:focus-visible .mascot-wrap {
+  outline: 2px solid rgba(253, 223, 109, 0.45);
   outline-offset: 6px;
-  border-radius: 16px;
+  border-radius: 50%;
 }
 
 .mascot-wrap {
   position: relative;
-  width: 78px;
-  height: 78px;
+  width: 84px;
+  height: 84px;
   display: flex;
   align-items: center;
   justify-content: center;
   margin-bottom: 10px;
+  perspective: 260px;
+  transition: transform 240ms var(--spring);
+}
+
+.hero:hover .mascot-wrap {
+  transform: translateY(-2px) scale(1.04);
+}
+
+.hero:active .mascot-wrap {
+  transform: scale(0.92);
 }
 
 .mascot-aura {
   position: absolute;
-  inset: -6px;
+  inset: -36px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(253, 223, 109, 0.32) 0%, rgba(253, 223, 109, 0) 70%);
-  opacity: 0.45;
-  transform: scale(0.9);
-  transition: opacity 360ms var(--ease), transform 360ms var(--spring);
+  background: radial-gradient(
+    circle,
+    rgba(253, 223, 109, 0.24) 0%,
+    rgba(253, 210, 96, 0.1) 36%,
+    rgba(253, 210, 96, 0.02) 64%,
+    rgba(253, 210, 96, 0) 100%
+  );
+  filter: blur(14px);
+  opacity: 0.25;
+  transform: scale(0.92);
+  pointer-events: none;
+  transition: opacity 420ms var(--ease), transform 420ms var(--ease);
 }
 
 body.state-silenced .mascot-aura {
-  opacity: 0.85;
-  transform: scale(1.12);
+  opacity: 0.9;
+  transform: scale(1.08);
 }
 
 /* Sound ripples when unmuted */
@@ -295,7 +317,7 @@ body.state-silenced .ripples {
 
 .ripple {
   position: absolute;
-  inset: 4px;
+  inset: 6px;
   border-radius: 50%;
   border: 1.5px solid rgba(217, 91, 67, 0.22);
   opacity: 0;
@@ -314,52 +336,125 @@ body.state-noisy .ripple.r2 {
   100% { transform: scale(1.48); opacity: 0; }
 }
 
-.mascot {
+/* Grounded Elliptical Shadow under the Coin */
+.mascot-shadow {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  width: 44px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(31, 26, 23, 0.14);
+  filter: blur(4px);
+  transform: translateX(-50%) scale(1);
+  transition: background 320ms var(--ease), transform 320ms var(--ease), opacity 320ms var(--ease);
+  pointer-events: none;
+}
+
+body.state-silenced .mascot-shadow {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.mascot-coin.flip-to-mute ~ .mascot-shadow,
+.mascot-coin.flip-to-live ~ .mascot-shadow {
+  animation: shadow-lift 680ms var(--ease);
+}
+
+@keyframes shadow-lift {
+  0% { transform: translateX(-50%) scale(1); opacity: 1; }
+  40% { transform: translateX(-50%) scale(0.62); opacity: 0.4; }
+  80% { transform: translateX(-50%) scale(1.06); opacity: 1; }
+  100% { transform: translateX(-50%) scale(1); opacity: 1; }
+}
+
+/* 3D Weighted Medallion Coin */
+.mascot-coin {
   position: relative;
   z-index: 1;
   width: 68px;
   height: 68px;
-  filter: drop-shadow(0 8px 16px rgba(31, 26, 23, 0.12));
-  transition: transform 280ms var(--spring), filter 320ms var(--ease);
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  transform: rotateY(0deg);
 }
 
-body.state-silenced .mascot {
-  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.45));
+body.state-silenced .mascot-coin {
+  transform: rotateY(180deg);
 }
 
-.hero:hover .mascot {
-  transform: translateY(-2px) scale(1.04);
+.mascot-coin.flip-to-mute {
+  animation: coin-to-mute 680ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.hero:active .mascot {
-  transform: scale(0.92);
+.mascot-coin.flip-to-live {
+  animation: coin-to-live 680ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* Mascot Expression Morphing */
-.eyes-open,
-.eyes-calm,
-.mouth-open,
-.mouth-zipped {
-  transform-origin: 60px 60px;
-  transition: opacity 220ms var(--ease), transform 300ms var(--spring);
+@keyframes coin-to-mute {
+  0% {
+    transform: translateY(0) scale(1) rotateY(0deg) rotateZ(0deg);
+  }
+  18% {
+    transform: translateY(2px) scale(0.94) rotateY(22deg) rotateZ(-5deg);
+  }
+  48% {
+    transform: translateY(-9px) scale(1.14) rotateY(112deg) rotateZ(8deg);
+  }
+  78% {
+    transform: translateY(1.5px) scale(0.97) rotateY(188deg) rotateZ(-2deg);
+  }
+  100% {
+    transform: translateY(0) scale(1) rotateY(180deg) rotateZ(0deg);
+  }
 }
 
-.eyes-calm,
-.mouth-zipped {
-  opacity: 0;
-  transform: scale(0.86);
+@keyframes coin-to-live {
+  0% {
+    transform: translateY(0) scale(1) rotateY(180deg) rotateZ(0deg);
+  }
+  18% {
+    transform: translateY(2px) scale(0.94) rotateY(202deg) rotateZ(5deg);
+  }
+  48% {
+    transform: translateY(-9px) scale(1.14) rotateY(292deg) rotateZ(-8deg);
+  }
+  78% {
+    transform: translateY(1.5px) scale(0.97) rotateY(368deg) rotateZ(2deg);
+  }
+  100% {
+    transform: translateY(0) scale(1) rotateY(360deg) rotateZ(0deg);
+  }
 }
 
-body.state-silenced .eyes-open,
-body.state-silenced .mouth-open {
-  opacity: 0;
-  transform: scale(0.86);
+/* Layered 3D Golden Coin Thickness */
+.coin-rim {
+  position: absolute;
+  inset: 4.5px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #f0c94d 0%, #d4a124 100%);
+  pointer-events: none;
 }
 
-body.state-silenced .eyes-calm,
-body.state-silenced .mouth-zipped {
-  opacity: 1;
-  transform: scale(1);
+.rim-1 { transform: translateZ(-2px); }
+.rim-2 { transform: translateZ(0px); }
+.rim-3 { transform: translateZ(2px); }
+
+.mascot-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.mascot-front {
+  transform: translateZ(3.5px);
+}
+
+.mascot-back {
+  transform: rotateY(180deg) translateZ(3.5px);
 }
 
 /* Subtle talking wiggle when noisy tabs exist */

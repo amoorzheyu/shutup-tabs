@@ -34,30 +34,33 @@
             <span class="ripple r1"></span>
             <span class="ripple r2"></span>
           </div>
-          <svg class="mascot" viewBox="0 0 120 120" fill="none">
-            <circle cx="60" cy="60" r="52" fill="#FDDF6D"/>
-            <ellipse cx="56" cy="23" rx="14" ry="7" transform="rotate(-12 56 23)" fill="#FFF0A6" opacity="0.85"/>
-            <ellipse class="blush" cx="28" cy="66" rx="8" ry="4.5" fill="#F29B7E" opacity="0.32"/>
-            <ellipse class="blush" cx="92" cy="66" rx="8" ry="4.5" fill="#F29B7E" opacity="0.32"/>
-
-            <g class="eyes-open">
+          <div class="mascot-coin" id="mascotCoin">
+            <span class="coin-rim rim-1"></span>
+            <span class="coin-rim rim-2"></span>
+            <span class="coin-rim rim-3"></span>
+            <!-- Front Face: Unmuted (Awake) -->
+            <svg class="mascot-face mascot-front" viewBox="0 0 120 120" fill="none">
+              <circle cx="60" cy="60" r="52" fill="#FDDF6D"/>
+              <ellipse cx="56" cy="23" rx="14" ry="7" transform="rotate(-12 56 23)" fill="#FFF0A6" opacity="0.85"/>
+              <ellipse cx="28" cy="66" rx="8" ry="4.5" fill="#F29B7E" opacity="0.32"/>
+              <ellipse cx="92" cy="66" rx="8" ry="4.5" fill="#F29B7E" opacity="0.32"/>
               <circle cx="40" cy="48" r="6.8" fill="#6E1742"/>
               <circle cx="80" cy="48" r="6.8" fill="#6E1742"/>
               <circle cx="38" cy="45.8" r="2.1" fill="#FFFFFF" opacity="0.85"/>
               <circle cx="78" cy="45.8" r="2.1" fill="#FFFFFF" opacity="0.85"/>
-            </g>
-
-            <g class="eyes-calm">
+              <g class="mouth-open">
+                <path d="M48 73C51 82 69 82 72 73C68 70.5 52 70.5 48 73Z" fill="#6E1742"/>
+                <path d="M53.5 78.2C56.5 76.2 63.5 76.2 66.5 78.2C64 80.5 56 80.5 53.5 78.2Z" fill="#E87266"/>
+              </g>
+            </svg>
+            <!-- Back Face: Muted (Zipped Calm) -->
+            <svg class="mascot-face mascot-back" viewBox="0 0 120 120" fill="none">
+              <circle cx="60" cy="60" r="52" fill="#FDDF6D"/>
+              <ellipse cx="56" cy="23" rx="14" ry="7" transform="rotate(-12 56 23)" fill="#FFF0A6" opacity="0.85"/>
+              <ellipse cx="28" cy="66" rx="8" ry="4.5" fill="#F29B7E" opacity="0.32"/>
+              <ellipse cx="92" cy="66" rx="8" ry="4.5" fill="#F29B7E" opacity="0.32"/>
               <path d="M32 50C34.5 45.5 45.5 45.5 48 50" stroke="#6E1742" stroke-width="4.5" stroke-linecap="round"/>
               <path d="M72 50C74.5 45.5 85.5 45.5 88 50" stroke="#6E1742" stroke-width="4.5" stroke-linecap="round"/>
-            </g>
-
-            <g class="mouth-open">
-              <path d="M48 73C51 82 69 82 72 73C68 70.5 52 70.5 48 73Z" fill="#6E1742"/>
-              <path d="M53.5 78.2C56.5 76.2 63.5 76.2 66.5 78.2C64 80.5 56 80.5 53.5 78.2Z" fill="#E87266"/>
-            </g>
-
-            <g class="mouth-zipped">
               <line x1="34" y1="76" x2="82" y2="76" stroke="#6E1742" stroke-width="5.2" stroke-linecap="round"/>
               <line x1="41" y1="70.5" x2="41" y2="81.5" stroke="#6E1742" stroke-width="4.6" stroke-linecap="round"/>
               <line x1="51" y1="70.5" x2="51" y2="81.5" stroke="#6E1742" stroke-width="4.6" stroke-linecap="round"/>
@@ -65,8 +68,9 @@
               <line x1="71" y1="70.5" x2="71" y2="81.5" stroke="#6E1742" stroke-width="4.6" stroke-linecap="round"/>
               <rect x="82.5" y="71.5" width="17" height="11" rx="5.5" transform="rotate(34 82.5 71.5)" fill="#FFFFFF"/>
               <circle cx="87" cy="77" r="1.8" fill="#6E1742" opacity="0.35"/>
-            </g>
-          </svg>
+            </svg>
+          </div>
+          <span class="mascot-shadow"></span>
         </div>
 
         <h1 id="heroTitle" class="hero-title">允许网页发声</h1>

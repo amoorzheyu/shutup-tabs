@@ -1,3 +1,4 @@
+import {bundledHolidays} from '../utils/bundled-holidays.js';
 import { defaults, active, host, minutes } from '../utils/rules.js';
 import { getMessages, resolveLang } from '../utils/i18n.js';
 
@@ -39,6 +40,7 @@ let currentDomain = '';
 let shortcuts = {};
 let audioStats = { audible: 0, silenced: 0 };
 let view = 'main';
+let lastMuted = null;
 let toastTimer = null;
 
 const SHORTCUT_ITEMS = [
@@ -163,6 +165,14 @@ function renderHero(now) {
   document.body.classList.toggle('state-silenced', isMuted);
   document.body.classList.toggle('state-noisy', isNoisy);
 
+  if (lastMuted !== null && lastMuted !== isMuted) {
+    const coin = $('mascotCoin');
+    coin.classList.remove('flip-to-mute', 'flip-to-live');
+    void coin.offsetWidth;
+    coin.classList.add(isMuted ? 'flip-to-mute' : 'flip-to-live');
+  }
+  lastMuted = isMuted;
+
   if (isMuted) {
     $('statusLabel').textContent = mode === 'schedule' ? msg.statusScheduled : msg.statusMuted;
     $('heroTitle').textContent = mode === 'schedule' ? msg.heroScheduledTitle : msg.heroMutedTitle;
@@ -202,7 +212,7 @@ function renderSchedule(now) {
   });
 
   const missingHoliday =
-    config.dayMode === 'cn_workday' && !holidayCache[now.getFullYear()];
+    config.dayMode === 'cn_workday' && !holidayCache[now.getFullYear()] && !bundledHolidays[now.getFullYear()];
   $('holidayWarn').hidden = !missingHoliday;
 
   const rangesEl = $('ranges');
@@ -480,6 +490,11 @@ async function init() {
   });
 
   render();
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      document.body.classList.add('is-ready');
+    });
+  });
 }
 
 init();
