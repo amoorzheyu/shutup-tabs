@@ -575,16 +575,28 @@ body.state-silenced .day-tab.is-selected {
   appearance: none;
   border: 1px solid transparent;
   background: transparent;
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
   color: var(--text-tertiary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background 150ms var(--ease), color 150ms var(--ease);
+  transition: background 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease);
+}
+
+.range-row .btn-remove {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--bg);
+  border-color: var(--border);
+}
+
+.range-row .btn-remove:hover {
+  border-color: var(--danger);
 }
 
 .btn-remove svg {
