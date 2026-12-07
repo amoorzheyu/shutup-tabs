@@ -3,8 +3,16 @@
   "name": "闭嘴吧网页",
   "version": "1.0.0",
   "description": "一键全局静音，支持定时与中国法定上班日。",
-  "permissions": ["tabs", "storage", "alarms"],
-  "host_permissions": ["https://raw.githubusercontent.com/*"],
+  "permissions": [
+    "tabs",
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "https://raw.githubusercontent.com/*",
+    "https://cdn.jsdelivr.net/*",
+    "https://fastly.jsdelivr.net/*"
+  ],
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",
