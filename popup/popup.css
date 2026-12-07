@@ -250,14 +250,9 @@ body.state-silenced .status-badge .dot {
   user-select: none;
 }
 
-.hero:focus {
+.hero:focus,
+.hero:focus-visible {
   outline: none;
-}
-
-.hero:focus-visible .mascot-wrap {
-  outline: 2px solid rgba(253, 223, 109, 0.45);
-  outline-offset: 6px;
-  border-radius: 50%;
 }
 
 .mascot-wrap {
