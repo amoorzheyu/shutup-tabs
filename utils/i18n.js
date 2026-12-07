@@ -54,6 +54,7 @@ const MESSAGES = {
     shortcutUnset: '未设置',
     shortcutConfigure: '去设置',
     shortcutHint: '在浏览器快捷键页自定义',
+    aboutRepo: 'GitHub 开源仓库',
   },
   en: {
     appName: 'Shutup Tabs',
@@ -112,6 +113,7 @@ const MESSAGES = {
     shortcutUnset: 'Not set',
     shortcutConfigure: 'Configure',
     shortcutHint: 'Customize in browser shortcuts',
+    aboutRepo: 'GitHub Repository',
   },
 };
 

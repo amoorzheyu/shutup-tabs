@@ -154,6 +154,10 @@ function renderStaticText() {
   document.querySelector('[data-lang="en"]').textContent = msg.langEn;
   $('shortcutHeading').textContent = msg.shortcutTitle;
   $('shortcutHint').textContent = msg.shortcutHint;
+  $('repoLabel').textContent = msg.aboutRepo;
+
+  const ver = chrome.runtime?.getManifest?.()?.version;
+  $('appVersion').textContent = ver ? `v${ver}` : '';
 }
 
 function renderHero(now) {

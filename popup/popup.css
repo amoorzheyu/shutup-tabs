@@ -1066,6 +1066,64 @@ body.state-silenced .lang-tab.is-selected {
   padding: 0;
 }
 
+.repo-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  text-decoration: none;
+  color: var(--text-secondary);
+  transition: background 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease);
+}
+
+.repo-link:hover {
+  background: var(--surface-hover);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+
+.repo-link:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.repo-left,
+.repo-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.repo-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.repo-left span {
+  font-size: 12.5px;
+  font-weight: 550;
+}
+
+.repo-version {
+  font-family: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+.repo-arrow {
+  width: 13px;
+  height: 13px;
+  color: var(--text-tertiary);
+  transition: transform 160ms var(--ease), color 160ms var(--ease);
+}
+
+.repo-link:hover .repo-arrow {
+  color: var(--text-primary);
+  transform: translate(1px, -1px);
+}
+
 /* ==================== Toast ==================== */
 .toast {
   position: fixed;
