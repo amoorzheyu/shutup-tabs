@@ -36,10 +36,16 @@ function setMode(c, mode) {
 let config = normalizeConfig();
 let holidayCache = {};
 let currentDomain = '';
-let currentShortcut = '';
+let shortcuts = {};
 let audioStats = { audible: 0, silenced: 0 };
 let view = 'main';
 let toastTimer = null;
+
+const SHORTCUT_ITEMS = [
+  { name: 'toggle-mute', labelKey: 'shortcutToggleMute' },
+  { name: 'toggle-schedule', labelKey: 'shortcutToggleSchedule' },
+  { name: 'toggle-whitelist', labelKey: 'shortcutToggleWhitelist' },
+];
 
 function t() {
   return getMessages(config.language);
@@ -100,13 +106,16 @@ async function refreshTabStats() {
   }
 }
 
-async function refreshShortcut() {
+async function refreshShortcuts() {
   try {
     const commands = await chrome.commands?.getAll();
-    const cmd = commands?.find((c) => c.name === 'toggle-mute');
-    currentShortcut = cmd?.shortcut || '';
+    const map = {};
+    for (const cmd of commands || []) {
+      map[cmd.name] = cmd.shortcut || '';
+    }
+    shortcuts = map;
   } catch {
-    currentShortcut = '';
+    shortcuts = {};
   }
 }
 
@@ -331,16 +340,25 @@ function renderSettings() {
     btn.setAttribute('aria-checked', String(selected));
   });
 
-  const keyEl = $('shortcutKey');
-  const btnEl = $('shortcutBtn');
-  if (currentShortcut) {
-    keyEl.textContent = currentShortcut;
-    keyEl.classList.remove('is-unset');
-    btnEl.textContent = msg.shortcutEdit;
-  } else {
-    keyEl.textContent = msg.shortcutUnset;
-    keyEl.classList.add('is-unset');
-    btnEl.textContent = msg.shortcutConfigure;
+  $('shortcutBtn').textContent = msg.shortcutConfigure;
+
+  const listEl = $('shortcutList');
+  listEl.replaceChildren();
+  for (const item of SHORTCUT_ITEMS) {
+    const li = document.createElement('li');
+    li.className = 'shortcut-row';
+
+    const label = document.createElement('span');
+    label.className = 'shortcut-name';
+    label.textContent = msg[item.labelKey];
+
+    const keyEl = document.createElement('kbd');
+    const bound = shortcuts[item.name] || '';
+    keyEl.className = bound ? 'keycap' : 'keycap is-unset';
+    keyEl.textContent = bound || msg.shortcutUnset;
+
+    li.append(label, keyEl);
+    listEl.append(li);
   }
 }
 
@@ -370,14 +388,14 @@ async function init() {
   const [stored] = await Promise.all([
     chrome.storage.local.get(['config', 'holidayCache']),
     refreshTabStats(),
-    refreshShortcut(),
+    refreshShortcuts(),
   ]);
 
   config = normalizeConfig(stored.config);
   holidayCache = stored.holidayCache || {};
 
   $('openSettings').onclick = async () => {
-    await refreshShortcut();
+    await refreshShortcuts();
     view = 'settings';
     renderSettings();
   };

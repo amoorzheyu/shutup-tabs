@@ -143,17 +143,13 @@
 
       <!-- Shortcut Panel -->
       <section class="panel settings-panel" aria-labelledby="shortcutHeading">
-        <div class="shortcut-header">
-          <div>
-            <h2 id="shortcutHeading" class="panel-title">快捷键</h2>
-            <p id="shortcutDesc" class="panel-desc">全局静音切换，默认不设置</p>
-          </div>
-        </div>
-        <div class="shortcut-row">
-          <kbd id="shortcutKey" class="keycap is-unset">未设置</kbd>
+        <div class="section-head">
+          <h2 id="shortcutHeading" class="panel-title">快捷键</h2>
           <button type="button" id="shortcutBtn" class="btn-pill">去设置</button>
         </div>
-        <p id="shortcutHint" class="panel-hint">将打开浏览器扩展快捷键设置页</p>
+        <p id="shortcutDesc" class="panel-desc">默认均不设置，可按需自定义按键</p>
+        <ul id="shortcutList" class="shortcut-list"></ul>
+        <p id="shortcutHint" class="panel-hint">将打开浏览器扩展快捷键页填写按键</p>
       </section>
     </div>
 

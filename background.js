@@ -1,4 +1,4 @@
-import {defaults,active,allowed,minutes} from './utils/rules.js';
+import {defaults,active,allowed,host,minutes} from './utils/rules.js';
 import {holidays} from './utils/holiday.js';
 let queue=Promise.resolve();
 function enqueue(fn){queue=queue.then(fn).catch(console.error);return queue;}
@@ -11,6 +11,6 @@ chrome.alarms.onAlarm.addListener(()=>enqueue(sync));
 chrome.runtime.onStartup.addListener(()=>enqueue(sync));
 chrome.runtime.onInstalled.addListener(()=>enqueue(sync));
 chrome.runtime.onMessage.addListener((msg,sender,reply)=>{if(msg.type==='sync'){enqueue(sync).then(()=>reply({ok:true}));return true;}});
-async function toggleMute(){const data=await chrome.storage.local.get(['config','holidayCache']);const c={...defaults,...data.config};const on=active(c,new Date(),data.holidayCache||{});c.manualMute=!on;c.scheduleEnabled=false;await chrome.storage.local.set({config:c});}
-chrome.commands?.onCommand.addListener((cmd)=>{if(cmd==='toggle-mute')enqueue(toggleMute);});
+async function handleCommand(cmd){const data=await chrome.storage.local.get(['config','holidayCache']);const c={...defaults,...data.config,whitelist:[...(data.config?.whitelist||[])]};if(cmd==='toggle-mute'){const on=active(c,new Date(),data.holidayCache||{});c.manualMute=!on;c.scheduleEnabled=false;}else if(cmd==='toggle-schedule'){const inSchedule=!c.manualMute&&c.scheduleEnabled;c.manualMute=false;c.scheduleEnabled=!inSchedule;}else if(cmd==='toggle-whitelist'){const [tab]=await chrome.tabs.query({active:true,currentWindow:true});const domain=host(tab?.url);if(!domain)return;if(c.whitelist.includes(domain))c.whitelist=c.whitelist.filter(d=>d!==domain);else c.whitelist.push(domain);}else{return;}await chrome.storage.local.set({config:c});}
+chrome.commands?.onCommand.addListener((cmd)=>enqueue(()=>handleCommand(cmd)));
 enqueue(sync);
