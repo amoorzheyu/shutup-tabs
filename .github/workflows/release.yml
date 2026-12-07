@@ -39,6 +39,9 @@ jobs:
           notes="releases/${RELEASE_TAG}.md"
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" dist/*.zip dist/SHA256SUMS.txt --clobber
+            if [ -f "$notes" ]; then
+              gh release edit "$RELEASE_TAG" --notes-file "$notes"
+            fi
           elif [ -f "$notes" ]; then
             gh release create "$RELEASE_TAG" dist/*.zip dist/SHA256SUMS.txt --verify-tag --title "$RELEASE_TAG" --notes-file "$notes"
           else
