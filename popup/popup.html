@@ -1,1 +1,88 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><link rel="stylesheet" href="popup.css"><title>闭嘴吧网页</title><body><header><h1>闭嘴吧网页</h1><span id="status"></span></header><label class="main">全局静音<input id="manualMute" type="checkbox"></label><section><label>定时静音<input id="scheduleEnabled" type="checkbox"></label><select id="dayMode"><option value="everyday">每天</option><option value="weekday">周一至周五</option><option value="cn_workday">法定上班日（含调休）</option></select><div id="ranges"></div><button id="add">＋ 添加时间段</button><p>跨天时段按开始当天判断生效日，相同起止时间不生效。</p><p id="holiday"></p></section><section><label>网站白名单<button id="current">添加当前网站</button></label><ul id="whitelist"></ul></section><p id="error" role="alert"></p><script type="module" src="popup.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>闭嘴吧网页</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <img class="brand-icon" src="../icons/icon32.png" width="22" height="22" alt="">
+        <h1>闭嘴吧网页</h1>
+      </div>
+      <div id="statusPill" class="status-pill" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="statusText">未静音</span>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- Master Mute -->
+      <label class="hero-card" id="heroCard" for="manualMute">
+        <div class="hero-copy">
+          <span class="hero-title">全局静音</span>
+          <span class="hero-sub" id="heroSub" hidden></span>
+        </div>
+        <span class="switch switch-lg">
+          <input id="manualMute" type="checkbox" role="switch">
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+        </span>
+      </label>
+
+      <!-- Schedule -->
+      <section class="card" id="scheduleCard" aria-labelledby="scheduleHeading">
+        <div class="card-header">
+          <div class="card-heading">
+            <h2 id="scheduleHeading">定时静音</h2>
+            <span id="scheduleSummary" class="card-summary" hidden></span>
+          </div>
+          <label class="switch" aria-label="启用定时静音">
+            <input id="scheduleEnabled" type="checkbox" role="switch">
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+          </label>
+        </div>
+
+        <div class="schedule-collapse" id="scheduleCollapse">
+          <div class="schedule-inner">
+            <div class="segmented" role="radiogroup" aria-label="生效日期">
+              <button type="button" class="seg-btn" data-mode="everyday" role="radio" aria-checked="false">每天</button>
+              <button type="button" class="seg-btn" data-mode="weekday" role="radio" aria-checked="false">周一至周五</button>
+              <button type="button" class="seg-btn" data-mode="cn_workday" role="radio" aria-checked="false">法定上班日</button>
+            </div>
+
+            <p id="holidayWarn" class="holiday-warn" hidden>节假日数据未就绪，暂按周一至周五执行</p>
+
+            <div id="ranges" class="ranges-list"></div>
+
+            <button type="button" id="addRange" class="btn-add">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              <span>添加时段</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Whitelist -->
+      <section class="card" aria-labelledby="whitelistHeading">
+        <div class="card-header">
+          <h2 id="whitelistHeading">网站白名单</h2>
+          <button type="button" id="currentBtn" class="btn-pill">+ 当前网站</button>
+        </div>
+
+        <ul id="whitelist" class="whitelist"></ul>
+        <p id="whitelistEmpty" class="empty-text">暂无白名单</p>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" role="alert" aria-live="polite" hidden></div>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
