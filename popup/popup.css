@@ -664,9 +664,10 @@ body.state-silenced .day-tab.is-selected {
 
 .btn-pill {
   appearance: none;
-  border: 1px solid transparent;
-  background: var(--accent-pill-bg);
-  color: var(--accent-pill-text);
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
+  color: var(--text-primary);
+  box-shadow: 0 1px 2px rgba(31, 26, 23, 0.05);
   font-family: inherit;
   font-size: 11.5px;
   font-weight: 600;
@@ -675,11 +676,24 @@ body.state-silenced .day-tab.is-selected {
   border-radius: 8px;
   cursor: pointer;
   white-space: nowrap;
-  transition: background 150ms var(--ease), color 150ms var(--ease), transform 120ms var(--ease);
+  transition: background 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease), transform 120ms var(--ease);
 }
 
 .btn-pill:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: var(--surface-elevated);
+}
+
+body.state-silenced .btn-pill {
+  background: var(--accent-pill-bg);
+  color: var(--accent-pill-text);
+  border-color: rgba(253, 223, 109, 0.22);
+  box-shadow: none;
+}
+
+body.state-silenced .btn-pill:hover:not(:disabled) {
   background: var(--accent-pill-hover);
+  border-color: rgba(253, 223, 109, 0.36);
 }
 
 .btn-pill:active:not(:disabled) {
