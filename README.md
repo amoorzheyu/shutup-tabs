@@ -79,9 +79,9 @@
 
 1. **获取代码**
    ```bash
-   git clone https://github.com/<你的用户名>/shutup-tabs.git
+   git clone https://github.com/amoorzheyu/shutup-tabs.git
    ```
-   或直接点击仓库右上角 **Code → Download ZIP** 并解压到本地目录。
+   也可在 [Releases](https://github.com/amoorzheyu/shutup-tabs/releases/latest) 下载 `shutup-tabs-v版本号.zip` 并解压。
 
 2. **加载到浏览器**
    - Chrome 打开 `chrome://extensions`，Edge 打开 `edge://extensions`；
@@ -168,3 +168,7 @@ npm test
 
 - 中国法定节假日与调休数据来自 [NateScarlet/holiday-cn](https://github.com/NateScarlet/holiday-cn)（MIT License）。
 - 本项目基于 [MIT License](LICENSE) 开源，欢迎提 Issue 或 PR。
+
+## 版本发布
+
+运行 `npm run package` 可在 `dist/` 生成扩展 ZIP 和 SHA-256 校验文件。发布前同步修改 `manifest.json` 与 `package.json` 的版本号，可在 `releases/v版本号.md` 编写发布说明。提交后推送对应标签（例如 `git tag v1.0.1`、`git push origin v1.0.1`），GitHub Actions 会运行测试、校验版本、打包并发布 Release。ZIP 解压后即可加载，包内不包含测试、截图或发布脚本。

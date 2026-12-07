@@ -79,9 +79,9 @@ No build step is required. Load the repository directly as an unpacked extension
 
 1. **Download the repository**
    ```bash
-   git clone https://github.com/<your-username>/shutup-tabs.git
+   git clone https://github.com/amoorzheyu/shutup-tabs.git
    ```
-   Or click **Code → Download ZIP** and extract it locally.
+   Or download `shutup-tabs-vVERSION.zip` from [Releases](https://github.com/amoorzheyu/shutup-tabs/releases/latest) and extract it locally.
 
 2. **Load in Chrome / Edge**
    - Open `chrome://extensions` (Chrome) or `edge://extensions` (Edge);
@@ -168,3 +168,7 @@ npm test
 
 - Chinese statutory holiday data powered by [NateScarlet/holiday-cn](https://github.com/NateScarlet/holiday-cn) (MIT License).
 - Released under the [MIT License](LICENSE). Issues and PRs are welcome!
+
+## Releases
+
+Run `npm run package` to produce the extension ZIP and SHA-256 checksum in `dist/`. Keep versions in `manifest.json` and `package.json` aligned. Optionally add release notes at `releases/vVERSION.md`. Commit and push a matching tag (for example, `git tag v1.0.1` and `git push origin v1.0.1`); GitHub Actions tests, validates, packages, and publishes the release. Extract the ZIP to load the extension. Tests, screenshots, and release scripts are excluded.
