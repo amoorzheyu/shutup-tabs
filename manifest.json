@@ -1,0 +1,1 @@
+{"manifest_version":3,"name":"闭嘴吧网页","version":"1.0.0","description":"一键全局静音，支持定时与中国法定上班日。","permissions":["tabs","storage","alarms"],"host_permissions":["https://raw.githubusercontent.com/*"],"background":{"service_worker":"background.js","type":"module"},"action":{"default_title":"闭嘴吧网页","default_popup":"popup/popup.html"}}
