@@ -13,21 +13,58 @@
         <img class="brand-icon" src="../icons/icon32.png" width="22" height="22" alt="">
         <h1>闭嘴吧网页</h1>
       </div>
-      <div id="statusPill" class="status-pill" aria-live="polite">
-        <span class="status-dot" aria-hidden="true"></span>
-        <span id="statusText">未静音</span>
-      </div>
+      <span id="modeCode" class="mode-code" aria-hidden="true">LIVE</span>
     </header>
 
     <main class="content">
-      <!-- Unified Mode Card -->
-      <section class="card mode-card" id="modeCard" aria-label="静音模式">
-        <div class="mode-switch" role="radiogroup" aria-label="静音模式">
+      <!-- Acoustic Sanctuary Console -->
+      <section class="card console-card" id="consoleCard" aria-label="静音控制">
+        <!-- Interactive Acoustic Stage -->
+        <button type="button" class="acoustic-stage" id="acousticStage" aria-label="点击快速切换静音状态">
+          <div class="stage-grid" aria-hidden="true"></div>
+          <div class="stage-top">
+            <span class="led-wrap">
+              <span class="led-dot" aria-hidden="true"></span>
+              <span id="stageStatus" class="stage-status">未静音</span>
+            </span>
+            <span id="stageMetric" class="stage-metric"></span>
+          </div>
+
+          <!-- 15-bar Tactile Soundwave Visualizer -->
+          <div class="wave-stage" aria-hidden="true">
+            <span class="wave-bar" style="--i:0;--h:0.32"></span>
+            <span class="wave-bar" style="--i:1;--h:0.54"></span>
+            <span class="wave-bar" style="--i:2;--h:0.42"></span>
+            <span class="wave-bar" style="--i:3;--h:0.78"></span>
+            <span class="wave-bar" style="--i:4;--h:0.62"></span>
+            <span class="wave-bar" style="--i:5;--h:0.95"></span>
+            <span class="wave-bar" style="--i:6;--h:0.70"></span>
+            <span class="wave-bar" style="--i:7;--h:1.00"></span>
+            <span class="wave-bar" style="--i:8;--h:0.66"></span>
+            <span class="wave-bar" style="--i:9;--h:0.88"></span>
+            <span class="wave-bar" style="--i:10;--h:0.56"></span>
+            <span class="wave-bar" style="--i:11;--h:0.74"></span>
+            <span class="wave-bar" style="--i:12;--h:0.46"></span>
+            <span class="wave-bar" style="--i:13;--h:0.58"></span>
+            <span class="wave-bar" style="--i:14;--h:0.30"></span>
+            <span class="silence-line"></span>
+          </div>
+
+          <div class="stage-bottom">
+            <span id="stageHeadline" class="stage-headline">允许网页正常发声</span>
+            <span id="stageHint" class="stage-hint">点击立即静音</span>
+          </div>
+        </button>
+
+        <!-- Tactile 3-Way Sliding Mode Switch -->
+        <div class="mode-track" id="modeTrack" role="radiogroup" aria-label="静音模式">
+          <span class="mode-thumb" id="modeThumb" aria-hidden="true"></span>
           <button type="button" class="mode-btn" data-mode="off" role="radio" aria-checked="false">关闭</button>
           <button type="button" class="mode-btn" data-mode="always" role="radio" aria-checked="false">一直静音</button>
           <button type="button" class="mode-btn" data-mode="schedule" role="radio" aria-checked="false">定时静音</button>
         </div>
 
+        <!-- Expandable Schedule Drawer -->
         <div class="schedule-collapse" id="scheduleCollapse">
           <div class="schedule-inner">
             <div class="divider" aria-hidden="true"></div>
@@ -54,7 +91,7 @@
       </section>
 
       <!-- Whitelist Card -->
-      <section class="card" aria-labelledby="whitelistHeading">
+      <section class="card whitelist-card" aria-labelledby="whitelistHeading">
         <div class="card-header">
           <h2 id="whitelistHeading">网站白名单</h2>
           <button type="button" id="currentBtn" class="btn-pill">+ 当前网站</button>

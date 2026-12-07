@@ -2,6 +2,8 @@ import { defaults, active, host, minutes } from '../utils/rules.js';
 
 const $ = (id) => document.getElementById(id);
 
+const MODE_INDEX = { off: 0, always: 1, schedule: 2 };
+
 const REMOVE_SVG = `
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
     <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -32,6 +34,7 @@ function setMode(c, mode) {
 let config = normalizeConfig();
 let holidayCache = {};
 let currentDomain = '';
+let audioStats = { audible: 0, silenced: 0 };
 let toastTimer = null;
 
 function showToast(message, isError = false) {
@@ -59,21 +62,83 @@ function nextDefaultRange(existing) {
   return { start: '09:00', end: '18:30' };
 }
 
-function renderMode(now) {
+async function refreshTabStats() {
+  try {
+    const [allTabs, activeTabs] = await Promise.all([
+      chrome.tabs.query({}),
+      chrome.tabs.query({ active: true, currentWindow: true }),
+    ]);
+
+    currentDomain = host(activeTabs[0]?.url);
+
+    let audible = 0;
+    let silenced = 0;
+    const extId = chrome.runtime?.id;
+
+    for (const tab of allTabs) {
+      const muted = Boolean(tab.mutedInfo?.muted);
+      const byUs =
+        muted &&
+        tab.mutedInfo?.reason === 'extension' &&
+        (!extId || tab.mutedInfo?.extensionId === extId);
+
+      if (byUs) silenced += 1;
+      else if (tab.audible && !muted) audible += 1;
+    }
+
+    audioStats = { audible, silenced };
+  } catch {
+    // Ignore tab query errors in restricted contexts.
+  }
+}
+
+function renderStage(now) {
   const mode = getMode(config);
   const isMuted = active(config, now, holidayCache);
+  const isNoisy = !isMuted && audioStats.audible > 0;
 
-  const pill = $('statusPill');
-  pill.classList.toggle('is-active', isMuted);
+  document.body.classList.toggle('state-silenced', isMuted);
+  document.body.classList.toggle('state-noisy', isNoisy);
+
+  // Header hardware mode code
   if (isMuted) {
-    $('statusText').textContent = '静音中';
+    $('modeCode').textContent = mode === 'schedule' ? 'AUTO · MUTE' : 'MUTED';
+  } else if (isNoisy) {
+    $('modeCode').textContent = 'AUDIO LIVE';
   } else if (mode === 'schedule') {
-    $('statusText').textContent = '待命中';
+    $('modeCode').textContent = 'STANDBY';
   } else {
-    $('statusText').textContent = '未静音';
+    $('modeCode').textContent = 'LIVE';
   }
 
-  $('modeCard').classList.toggle('is-muted', isMuted);
+  // Acoustic stage copy & metrics
+  if (isMuted) {
+    $('stageStatus').textContent = mode === 'schedule' ? '定时静音生效中' : '全局静音中';
+    $('stageHeadline').textContent = mode === 'schedule' ? '专注静默中' : '世界安静了';
+    $('stageMetric').textContent =
+      audioStats.silenced > 0 ? `已静音 ${audioStats.silenced} 个标签页` : '全站静默';
+    $('stageHint').textContent = '点击恢复声音';
+  } else if (isNoisy) {
+    $('stageStatus').textContent = '检测到发声';
+    $('stageHeadline').textContent = `${audioStats.audible} 个网页正在发声`;
+    $('stageMetric').textContent = mode === 'schedule' ? '定时待命中' : '未静音';
+    $('stageHint').textContent = '点击一键闭嘴';
+  } else if (mode === 'schedule') {
+    $('stageStatus').textContent = '定时待命中';
+    $('stageHeadline').textContent = '到点自动静默';
+    $('stageMetric').textContent = '当前允许发声';
+    $('stageHint').textContent = '点击立即静音';
+  } else {
+    $('stageStatus').textContent = '未静音';
+    $('stageHeadline').textContent = '允许网页发声';
+    $('stageMetric').textContent = '当前安静';
+    $('stageHint').textContent = '点击立即静音';
+  }
+
+  // Sliding 3-way mode track
+  const track = $('modeTrack');
+  track.style.setProperty('--index', String(MODE_INDEX[mode]));
+  track.classList.toggle('is-engaged', mode !== 'off');
 
   document.querySelectorAll('.mode-btn').forEach((btn) => {
     const selected = btn.dataset.mode === mode;
@@ -201,10 +266,19 @@ function renderWhitelist() {
     const li = document.createElement('li');
     li.className = 'whitelist-item';
 
+    const left = document.createElement('div');
+    left.className = 'domain-left';
+
+    const dot = document.createElement('span');
+    dot.className = 'domain-dot';
+    dot.setAttribute('aria-hidden', 'true');
+
     const name = document.createElement('span');
     name.className = 'domain-name';
     name.textContent = domain;
     name.title = domain;
+
+    left.append(dot, name);
 
     const delBtn = document.createElement('button');
     delBtn.type = 'button';
@@ -216,14 +290,14 @@ function renderWhitelist() {
       save();
     };
 
-    li.append(name, delBtn);
+    li.append(left, delBtn);
     listEl.append(li);
   }
 }
 
 function render() {
   const now = new Date();
-  renderMode(now);
+  renderStage(now);
   renderSchedule(now);
   renderWhitelist();
 }
@@ -232,20 +306,31 @@ async function save() {
   try {
     await chrome.storage.local.set({ config });
     render();
+    // Re-read tab mute counts right after background sync settles
+    setTimeout(async () => {
+      await refreshTabStats();
+      renderStage(new Date());
+    }, 180);
   } catch (err) {
     showToast(err?.message || '保存失败', true);
   }
 }
 
 async function init() {
-  const [stored, tabs] = await Promise.all([
+  const [stored] = await Promise.all([
     chrome.storage.local.get(['config', 'holidayCache']),
-    chrome.tabs.query({ active: true, currentWindow: true }).catch(() => []),
+    refreshTabStats(),
   ]);
 
   config = normalizeConfig(stored.config);
   holidayCache = stored.holidayCache || {};
-  currentDomain = host(tabs[0]?.url);
+
+  // Clicking the acoustic stage toggles instant silence <-> off
+  $('acousticStage').onclick = () => {
+    const isMuted = active(config, new Date(), holidayCache);
+    setMode(config, isMuted ? 'off' : 'always');
+    save();
+  };
 
   document.querySelectorAll('.mode-btn').forEach((btn) => {
     btn.onclick = () => {
