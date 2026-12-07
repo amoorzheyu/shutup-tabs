@@ -1,4 +1,5 @@
 import { defaults, active, host, minutes } from '../utils/rules.js';
+import { getMessages, resolveLang } from '../utils/i18n.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -17,6 +18,7 @@ function normalizeConfig(raw) {
     ...merged,
     timeRanges: (merged.timeRanges || []).map((r) => ({ ...r })),
     whitelist: [...(merged.whitelist || [])],
+    language: merged.language || 'auto',
   };
 }
 
@@ -34,8 +36,14 @@ function setMode(c, mode) {
 let config = normalizeConfig();
 let holidayCache = {};
 let currentDomain = '';
+let currentShortcut = '';
 let audioStats = { audible: 0, silenced: 0 };
+let view = 'main';
 let toastTimer = null;
+
+function t() {
+  return getMessages(config.language);
+}
 
 function showToast(message, isError = false) {
   const el = $('toast');
@@ -92,7 +100,54 @@ async function refreshTabStats() {
   }
 }
 
+async function refreshShortcut() {
+  try {
+    const commands = await chrome.commands?.getAll();
+    const cmd = commands?.find((c) => c.name === 'toggle-mute');
+    currentShortcut = cmd?.shortcut || '';
+  } catch {
+    currentShortcut = '';
+  }
+}
+
+function renderStaticText() {
+  const msg = t();
+  const lang = resolveLang(config.language);
+
+  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+  document.title = msg.appName;
+
+  $('brandName').textContent = msg.appName;
+  $('openSettings').setAttribute('aria-label', msg.settings);
+  $('openSettings').title = msg.settings;
+
+  document.querySelector('[data-mode="off"]').textContent = msg.modeOff;
+  document.querySelector('[data-mode="always"]').textContent = msg.modeAlways;
+  document.querySelector('[data-mode="schedule"]').textContent = msg.modeSchedule;
+
+  document.querySelector('[data-day="everyday"]').textContent = msg.dayEveryday;
+  document.querySelector('[data-day="weekday"]').textContent = msg.dayWeekday;
+  document.querySelector('[data-day="cn_workday"]').textContent = msg.dayCnWorkday;
+
+  $('holidayWarn').textContent = msg.holidayWarn;
+  $('addRangeLabel').textContent = msg.addRange;
+  $('whitelistHeading').textContent = msg.whitelistTitle;
+  $('whitelistEmpty').textContent = msg.whitelistEmpty;
+
+  // Settings view strings
+  $('backLabel').textContent = msg.back;
+  $('settingsTitle').textContent = msg.settings;
+  $('langHeading').textContent = msg.langTitle;
+  document.querySelector('[data-lang="auto"]').textContent = msg.langAuto;
+  document.querySelector('[data-lang="zh"]').textContent = msg.langZh;
+  document.querySelector('[data-lang="en"]').textContent = msg.langEn;
+  $('shortcutHeading').textContent = msg.shortcutTitle;
+  $('shortcutDesc').textContent = msg.shortcutDesc;
+  $('shortcutHint').textContent = msg.shortcutHint;
+}
+
 function renderHero(now) {
+  const msg = t();
   const mode = getMode(config);
   const isMuted = active(config, now, holidayCache);
   const isNoisy = !isMuted && audioStats.audible > 0;
@@ -101,24 +156,21 @@ function renderHero(now) {
   document.body.classList.toggle('state-noisy', isNoisy);
 
   if (isMuted) {
-    $('statusLabel').textContent = mode === 'schedule' ? '定时静音中' : '静音中';
-    $('heroTitle').textContent = mode === 'schedule' ? '专注静默中' : '世界安静了';
-    $('heroSub').textContent =
-      audioStats.silenced > 0
-        ? `已让 ${audioStats.silenced} 个标签页闭嘴 · 点击恢复`
-        : '全站静默 · 点击头像恢复声音';
+    $('statusLabel').textContent = mode === 'schedule' ? msg.statusScheduled : msg.statusMuted;
+    $('heroTitle').textContent = mode === 'schedule' ? msg.heroScheduledTitle : msg.heroMutedTitle;
+    $('heroSub').textContent = msg.heroMutedSub(audioStats.silenced);
   } else if (isNoisy) {
-    $('statusLabel').textContent = `${audioStats.audible} 个发声中`;
-    $('heroTitle').textContent = '有网页在吵闹';
-    $('heroSub').textContent = '点击头像一键让它们闭嘴';
+    $('statusLabel').textContent = msg.statusAudible(audioStats.audible);
+    $('heroTitle').textContent = msg.heroNoisyTitle;
+    $('heroSub').textContent = msg.heroNoisySub;
   } else if (mode === 'schedule') {
-    $('statusLabel').textContent = '定时待命';
-    $('heroTitle').textContent = '到点自动闭嘴';
-    $('heroSub').textContent = '当前允许发声 · 点击头像立即静音';
+    $('statusLabel').textContent = msg.statusStandby;
+    $('heroTitle').textContent = msg.heroStandbyTitle;
+    $('heroSub').textContent = msg.heroStandbySub;
   } else {
-    $('statusLabel').textContent = '未静音';
-    $('heroTitle').textContent = '允许网页发声';
-    $('heroSub').textContent = '点击头像一键闭嘴';
+    $('statusLabel').textContent = msg.statusUnmuted;
+    $('heroTitle').textContent = msg.heroLiveTitle;
+    $('heroSub').textContent = msg.heroLiveSub;
   }
 
   $('modeTrack').style.setProperty('--index', String(MODE_INDEX[mode]));
@@ -133,6 +185,8 @@ function renderHero(now) {
 }
 
 function renderSchedule(now) {
+  const msg = t();
+
   document.querySelectorAll('.day-tab').forEach((btn) => {
     const selected = btn.dataset.day === config.dayMode;
     btn.classList.toggle('is-selected', selected);
@@ -160,7 +214,7 @@ function renderSchedule(now) {
     startInput.type = 'time';
     startInput.className = 'time-input';
     startInput.value = range.start;
-    startInput.setAttribute('aria-label', '开始时间');
+    startInput.setAttribute('aria-label', msg.startTime);
     startInput.onchange = () => {
       if (startInput.value) {
         range.start = startInput.value;
@@ -177,7 +231,7 @@ function renderSchedule(now) {
     endInput.type = 'time';
     endInput.className = 'time-input';
     endInput.value = range.end;
-    endInput.setAttribute('aria-label', '结束时间');
+    endInput.setAttribute('aria-label', msg.endTime);
     endInput.onchange = () => {
       if (endInput.value) {
         range.end = endInput.value;
@@ -190,14 +244,14 @@ function renderSchedule(now) {
     if (isInvalid) {
       const tag = document.createElement('span');
       tag.className = 'range-tag tag-invalid';
-      tag.textContent = '无效';
-      tag.title = '相同起止时间不生效';
+      tag.textContent = msg.tagInvalid;
+      tag.title = msg.tagInvalidTip;
       row.append(tag);
     } else if (isOvernight) {
       const tag = document.createElement('span');
       tag.className = 'range-tag tag-overnight';
-      tag.textContent = '次日';
-      tag.title = '跨天时段按开始当天判断生效日';
+      tag.textContent = msg.tagOvernight;
+      tag.title = msg.tagOvernightTip;
       row.append(tag);
     }
 
@@ -205,7 +259,7 @@ function renderSchedule(now) {
     delBtn.type = 'button';
     delBtn.className = 'btn-remove';
     delBtn.innerHTML = REMOVE_SVG;
-    delBtn.setAttribute('aria-label', '删除时间段');
+    delBtn.setAttribute('aria-label', msg.removeRange);
     delBtn.onclick = () => {
       config.timeRanges.splice(index, 1);
       save();
@@ -217,22 +271,24 @@ function renderSchedule(now) {
 }
 
 function renderWhitelist() {
+  const msg = t();
   const btn = $('currentBtn');
+
   if (!currentDomain) {
     btn.disabled = true;
     btn.classList.remove('is-added');
-    btn.textContent = '+ 当前网站';
-    btn.title = '当前页面不支持添加';
+    btn.textContent = msg.addCurrent;
+    btn.title = msg.addCurrentUnsupported;
   } else if (config.whitelist.includes(currentDomain)) {
     btn.disabled = true;
     btn.classList.add('is-added');
-    btn.textContent = '已放行';
-    btn.title = `${currentDomain} 已在白名单`;
+    btn.textContent = msg.alreadyAllowed;
+    btn.title = msg.alreadyAllowedTip(currentDomain);
   } else {
     btn.disabled = false;
     btn.classList.remove('is-added');
-    btn.textContent = '+ 当前网站';
-    btn.title = `添加 ${currentDomain}`;
+    btn.textContent = msg.addCurrent;
+    btn.title = msg.addCurrentTip(currentDomain);
   }
 
   const listEl = $('whitelist');
@@ -252,7 +308,7 @@ function renderWhitelist() {
     delBtn.type = 'button';
     delBtn.className = 'btn-remove';
     delBtn.innerHTML = REMOVE_SVG;
-    delBtn.setAttribute('aria-label', `移除 ${domain}`);
+    delBtn.setAttribute('aria-label', msg.removeDomain(domain));
     delBtn.onclick = () => {
       config.whitelist = config.whitelist.filter((d) => d !== domain);
       save();
@@ -263,11 +319,38 @@ function renderWhitelist() {
   }
 }
 
+function renderSettings() {
+  const msg = t();
+
+  $('mainView').hidden = view !== 'main';
+  $('settingsView').hidden = view !== 'settings';
+
+  document.querySelectorAll('.lang-tab').forEach((btn) => {
+    const selected = btn.dataset.lang === config.language;
+    btn.classList.toggle('is-selected', selected);
+    btn.setAttribute('aria-checked', String(selected));
+  });
+
+  const keyEl = $('shortcutKey');
+  const btnEl = $('shortcutBtn');
+  if (currentShortcut) {
+    keyEl.textContent = currentShortcut;
+    keyEl.classList.remove('is-unset');
+    btnEl.textContent = msg.shortcutEdit;
+  } else {
+    keyEl.textContent = msg.shortcutUnset;
+    keyEl.classList.add('is-unset');
+    btnEl.textContent = msg.shortcutConfigure;
+  }
+}
+
 function render() {
   const now = new Date();
+  renderStaticText();
   renderHero(now);
   renderSchedule(now);
   renderWhitelist();
+  renderSettings();
 }
 
 async function save() {
@@ -279,7 +362,7 @@ async function save() {
       renderHero(new Date());
     }, 180);
   } catch (err) {
-    showToast(err?.message || '保存失败', true);
+    showToast(err?.message || t().saveError, true);
   }
 }
 
@@ -287,10 +370,43 @@ async function init() {
   const [stored] = await Promise.all([
     chrome.storage.local.get(['config', 'holidayCache']),
     refreshTabStats(),
+    refreshShortcut(),
   ]);
 
   config = normalizeConfig(stored.config);
   holidayCache = stored.holidayCache || {};
+
+  $('openSettings').onclick = async () => {
+    await refreshShortcut();
+    view = 'settings';
+    renderSettings();
+  };
+
+  $('closeSettings').onclick = () => {
+    view = 'main';
+    renderSettings();
+  };
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && view === 'settings') {
+      view = 'main';
+      renderSettings();
+    }
+  });
+
+  document.querySelectorAll('.lang-tab').forEach((btn) => {
+    btn.onclick = () => {
+      const lang = btn.dataset.lang;
+      if (config.language !== lang) {
+        config.language = lang;
+        save();
+      }
+    };
+  });
+
+  $('shortcutBtn').onclick = () => {
+    chrome.tabs.create({ url: 'chrome://extensions/shortcuts' });
+  };
 
   $('heroBtn').onclick = () => {
     const isMuted = active(config, new Date(), holidayCache);
@@ -325,7 +441,7 @@ async function init() {
 
   $('currentBtn').onclick = () => {
     if (!currentDomain) {
-      showToast('当前页面没有可添加的域名', true);
+      showToast(t().noDomainError, true);
       return;
     }
     if (!config.whitelist.includes(currentDomain)) {

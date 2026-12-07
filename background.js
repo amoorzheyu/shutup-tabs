@@ -11,4 +11,6 @@ chrome.alarms.onAlarm.addListener(()=>enqueue(sync));
 chrome.runtime.onStartup.addListener(()=>enqueue(sync));
 chrome.runtime.onInstalled.addListener(()=>enqueue(sync));
 chrome.runtime.onMessage.addListener((msg,sender,reply)=>{if(msg.type==='sync'){enqueue(sync).then(()=>reply({ok:true}));return true;}});
+async function toggleMute(){const data=await chrome.storage.local.get(['config','holidayCache']);const c={...defaults,...data.config};const on=active(c,new Date(),data.holidayCache||{});c.manualMute=!on;c.scheduleEnabled=false;await chrome.storage.local.set({config:c});}
+chrome.commands?.onCommand.addListener((cmd)=>{if(cmd==='toggle-mute')enqueue(toggleMute);});
 enqueue(sync);
